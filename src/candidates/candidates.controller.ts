@@ -57,4 +57,8 @@ export class CandidatesController {
   async remove(@Param('id') id: string) {
     return this.candidatesService.deleteCandidate(+id);
   }
+  @Get('all-details')
+getAllDetails() {
+  return this.candidatesService.getAllDetails();
+}
 }

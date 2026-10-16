@@ -14,12 +14,16 @@ export class CandidatesService {
     party: string,
     description?: string,
   ) {
-    const [result] = await this.pool().execute<OkPacket>(
+    const [result] = await this.pool()!.execute<OkPacket>(
       `INSERT INTO candidates 
       (name, position, party, description) 
       VALUES (?, ?, ?, ?)`,
       [name, position, party, description || null],
     );
+
+    if (!result) {
+      throw new Error('Failed to create candidate');
+    }
 
     return {
       id: result.insertId,
@@ -31,7 +35,7 @@ export class CandidatesService {
   }
 
   async findById(id: number) {
-    const [rows] = await this.pool().execute<RowDataPacket[]>(
+    const [rows] = await this.pool()!.execute<RowDataPacket[]>(
       `SELECT id, name, position, party, description, created_at
        FROM candidates
        WHERE id = ?`,
@@ -111,4 +115,19 @@ export class CandidatesService {
 
     return (res as OkPacket).affectedRows > 0;
   }
+  async getAllDetails() {
+  const [rows] = await this.pool().execute<RowDataPacket[]>(
+    `SELECT
+       id,
+       name,
+       position,
+       party,
+       description,
+       created_at
+     FROM candidates
+     ORDER BY id ASC`
+  );
+
+  return rows;
+}
 }

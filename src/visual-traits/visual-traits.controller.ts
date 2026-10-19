@@ -18,19 +18,21 @@ export class VisualTraitsController {
   @UseGuards(JwtAuthGuard)
   @Get()
   async getAll() {
-    return this.visualTraitsService.getAll();
+    return this.visualTraitsService.findAll();
   }
 
   @UseGuards(JwtAuthGuard)
   @Get('candidate/:candidateId')
   async getByCandidate(@Param('candidateId') candidateId: string) {
-    return this.visualTraitsService.getByCandidate(+candidateId);
+    const traits = await this.visualTraitsService.findAll();
+    return traits.filter((trait) => trait.candidate_id === +candidateId);
   }
 
   @UseGuards(JwtAuthGuard)
   @Get(':id')
   async getOne(@Param('id') id: string) {
-    return this.visualTraitsService.findById(+id);
+    const traits = await this.visualTraitsService.findAll();
+    return traits.find((trait) => trait.id === +id);
   }
 
   @UseGuards(JwtAuthGuard)

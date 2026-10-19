@@ -11,7 +11,7 @@ export class UsersService {
 
   async createUser(username: string, password: string, role = 'user') {
     const hashed = await bcrypt.hash(password, 10);
-    const [result] = await this.pool().execute<OkPacket>(
+    const [result] = await this.pool()!.execute<OkPacket>(
       'INSERT INTO users (username, password, role) VALUES (?, ?, ?)',
       [username, hashed, role]
     );
@@ -19,7 +19,7 @@ export class UsersService {
   }
 
   async findByUsername(username: string) {
-    const [rows] = await this.pool().execute<RowDataPacket[]>(
+    const [rows] = await this.pool()!.execute<RowDataPacket[]>(
       'SELECT id, username, password, role, refresh_token FROM users WHERE username = ?',
       [username]
     );
@@ -27,7 +27,7 @@ export class UsersService {
   }
 
   async findById(id: number) {
-    const [rows] = await this.pool().execute<RowDataPacket[]>(
+    const [rows] = await this.pool()!.execute<RowDataPacket[]>(
       'SELECT id, username, role, created_at FROM users WHERE id = ?',
       [id]
     );
@@ -35,7 +35,7 @@ export class UsersService {
   }
 
   async getAll() {
-    const [rows] = await this.pool().execute<RowDataPacket[]>(
+    const [rows] = await this.pool()!.execute<RowDataPacket[]>(
       'SELECT id, username, role, created_at FROM users'
     );
     return rows;
@@ -63,12 +63,12 @@ export class UsersService {
     values.push(id);
 
     const sql = `UPDATE users SET ${fields.join(', ')} WHERE id = ?`;
-    await this.pool().execute(sql, values);
+    await this.pool()!.execute(sql, values);
     return this.findById(id);
   }
 
   async deleteUser(id: number) {
-    const [res] = await this.pool().execute(
+    const [res] = await this.pool()!.execute(
       'DELETE FROM users WHERE id = ?',
       [id]
     );
@@ -76,14 +76,14 @@ export class UsersService {
   }
 
   async setRefreshToken(id: number, refreshToken: string | null) {
-    await this.pool().execute(
+    await this.pool()!.execute(
       'UPDATE users SET refresh_token = ? WHERE id = ?',
       [refreshToken, id]
     );
   }
 
   async findByRefreshToken(refreshToken: string) {
-    const [rows] = await this.pool().execute<RowDataPacket[]>(
+    const [rows] = await this.pool()!.execute<RowDataPacket[]>(
       'SELECT id, username, role FROM users WHERE refresh_token = ?',
       [refreshToken]
     );

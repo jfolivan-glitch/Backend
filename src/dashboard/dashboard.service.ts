@@ -8,7 +8,7 @@ export class DashboardService {
   async getAllData() {
     const pool = this.db.getPool();
 
-    const [users] = await pool.query(`
+    const [users] = await pool!.query(`
       SELECT
         id,
         username,
@@ -17,7 +17,7 @@ export class DashboardService {
       FROM users
     `);
 
-    const [candidates] = await pool.query(`
+    const [candidates] = await pool!.query(`
       SELECT
         id,
         name,
@@ -28,7 +28,7 @@ export class DashboardService {
       FROM candidates
     `);
 
-    const [visualTraits] = await pool.query(`
+    const [visualTraits] = await pool!.query(`
       SELECT
         vt.id,
         vt.candidate_id,
@@ -40,7 +40,7 @@ export class DashboardService {
       JOIN candidates c ON vt.candidate_id = c.id
     `);
 
-    const [scoring] = await pool.query(`
+    const [scoring] = await pool!.query(`
       SELECT
         s.id,
         s.candidate_id,

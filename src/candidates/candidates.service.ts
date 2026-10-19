@@ -1,3 +1,4 @@
+
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { RowDataPacket, OkPacket } from 'mysql2';
@@ -15,9 +16,9 @@ export class CandidatesService {
     description?: string,
   ) {
     const [result] = await this.pool()!.execute<OkPacket>(
-      `INSERT INTO candidates 
-      (name, position, party, description) 
-      VALUES (?, ?, ?, ?)`,
+      `INSERT INTO candidates
+       (name, position, party, description)
+       VALUES (?, ?, ?, ?)`,
       [name, position, party, description || null],
     );
 
@@ -50,9 +51,10 @@ export class CandidatesService {
   }
 
   async getAll() {
-    const [rows] = await this.pool().execute<RowDataPacket[]>(
+    const [rows] = await this.pool()!.execute<RowDataPacket[]>(
       `SELECT id, name, position, party, description, created_at
-       FROM candidates`,
+       FROM candidates
+       ORDER BY id ASC`,
     );
 
     return rows;
@@ -70,17 +72,17 @@ export class CandidatesService {
     const fields: string[] = [];
     const values: any[] = [];
 
-    if (partial.name) {
+    if (partial.name !== undefined) {
       fields.push('name = ?');
       values.push(partial.name);
     }
 
-    if (partial.position) {
+    if (partial.position !== undefined) {
       fields.push('position = ?');
       values.push(partial.position);
     }
 
-    if (partial.party) {
+    if (partial.party !== undefined) {
       fields.push('party = ?');
       values.push(partial.party);
     }
@@ -102,32 +104,72 @@ export class CandidatesService {
       WHERE id = ?
     `;
 
-    await this.pool().execute(sql, values);
+    const [result] = await this.pool()!.execute<OkPacket>(
+      sql,
+      values,
+    );
+
+    if (result.affectedRows === 0) {
+      return this.findById(id);
+    }
 
     return this.findById(id);
   }
 
   async deleteCandidate(id: number) {
-    const [res] = await this.pool().execute(
+    const [result] = await this.pool()!.execute<OkPacket>(
       'DELETE FROM candidates WHERE id = ?',
       [id],
     );
 
-    return (res as OkPacket).affectedRows > 0;
-  }
-  async getAllDetails() {
-  const [rows] = await this.pool().execute<RowDataPacket[]>(
-    `SELECT
-       id,
-       name,
-       position,
-       party,
-       description,
-       created_at
-     FROM candidates
-     ORDER BY id ASC`
-  );
+    if (result.affectedRows === 0) {
+      throw new NotFoundException('Candidate not found');
+    }
 
-  return rows;
-}
+    return {
+      message: 'Candidate deleted successfully',
+    };
+  }
+
+  async getAllDetails() {
+    const [rows] = await this.pool()!.execute<RowDataPacket[]>(
+      `SELECT
+         c.id,
+         c.name,
+         c.position,
+         c.party,
+         c.description,
+         c.created_at,
+         COALESCE(AVG(s.score), 0) AS average_score,
+         COUNT(s.id) AS total_scores
+       FROM candidates c
+       LEFT JOIN scoring s ON s.candidate_id = c.id
+       GROUP BY
+         c.id,
+         c.name,
+         c.position,
+         c.party,
+         c.description,
+         c.created_at
+       ORDER BY c.id ASC`,
+    );
+
+    const candidates = await Promise.all(
+      rows.map(async (candidate) => {
+        const [traits] = await this.pool()!.execute<RowDataPacket[]>(
+          `SELECT trait_name, trait_value
+           FROM visual_traits
+           WHERE candidate_id = ?`,
+          [candidate.id],
+        );
+
+        return {
+          ...candidate,
+          visual_traits: traits,
+        };
+      }),
+    );
+
+    return candidates;
+  }
 }

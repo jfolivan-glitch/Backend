@@ -14,7 +14,7 @@ export class ScoringService {
     score: number,
     comments?: string,
   ) {
-    const [result] = await this.pool().execute<OkPacket>(
+    const [result] = await this.pool()!.execute<OkPacket>(
       `INSERT INTO scoring
       (candidate_id, user_id, score, comments)
       VALUES (?, ?, ?, ?)`,
@@ -31,7 +31,7 @@ export class ScoringService {
   }
 
   async getAll() {
-    const [rows] = await this.pool().execute<RowDataPacket[]>(
+    const [rows] = await this.pool()!.execute<RowDataPacket[]>(
       `SELECT
         s.id,
         s.candidate_id,
@@ -50,7 +50,7 @@ export class ScoringService {
   }
 
   async getByCandidate(candidateId: number) {
-    const [rows] = await this.pool().execute<RowDataPacket[]>(
+    const [rows] = await this.pool()!.execute<RowDataPacket[]>(
       `SELECT
         s.id,
         s.candidate_id,
@@ -71,7 +71,7 @@ export class ScoringService {
   }
 
   async findById(id: number) {
-    const [rows] = await this.pool().execute<RowDataPacket[]>(
+    const [rows] = await this.pool()!.execute<RowDataPacket[]>(
       `SELECT *
        FROM scoring
        WHERE id = ?`,
@@ -117,13 +117,13 @@ export class ScoringService {
       WHERE id = ?
     `;
 
-    await this.pool().execute(sql, values);
+    await this.pool()!.execute(sql, values);
 
     return this.findById(id);
   }
 
   async deleteScore(id: number) {
-    const [res] = await this.pool().execute(
+    const [res] = await this.pool()!.execute(
       'DELETE FROM scoring WHERE id = ?',
       [id],
     );

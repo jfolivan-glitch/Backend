@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   UnauthorizedException,
@@ -24,21 +25,24 @@ export class AuthService {
       throw new ConflictException('Username already exists');
     }
 
-    const user = await this.usersService.createUser(
+    const newUser = await this.usersService.createUser(
       username,
       password,
     );
 
     return {
-      message: 'Registration successful',
-      user,
+      message: 'User registered successfully',
+      user: {
+        id: newUser.id,
+        username: newUser.username,
+        role: newUser.role,
+      },
     };
   }
 
   // VALIDATE USER
   async validateUser(username: string, password: string) {
-    const user =
-      await this.usersService.findByUsername(username);
+    const user = await this.usersService.findByUsername(username);
 
     if (!user) {
       throw new UnauthorizedException(
@@ -66,10 +70,7 @@ export class AuthService {
 
   // LOGIN
   async login(username: string, password: string) {
-    const user = await this.validateUser(
-      username,
-      password,
-    );
+    const user = await this.validateUser(username, password);
 
     const payload = {
       sub: user.id,
@@ -77,8 +78,7 @@ export class AuthService {
       role: user.role,
     };
 
-    const accessToken =
-      await this.jwtService.signAsync(payload);
+    const accessToken = await this.jwtService.signAsync(payload);
 
     return {
       message: 'Login successful',

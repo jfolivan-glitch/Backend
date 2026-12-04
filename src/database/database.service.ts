@@ -6,7 +6,7 @@ dotenv.config();
 
 @Injectable()
 export class DatabaseService implements OnModuleInit, OnModuleDestroy {
-  pool: mysql.Pool | undefined;
+  pool: mysql.Pool;
 
   async onModuleInit() {
     this.pool = mysql.createPool({
@@ -20,13 +20,14 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       queueLimit: 0,
     });
 
+    // optional: test connection
     const conn = await this.pool.getConnection();
     conn.release();
     console.log('MySQL pool created');
   }
 
   async onModuleDestroy() {
-    await this.pool?.end();
+    await this.pool.end();
   }
 
   getPool() {

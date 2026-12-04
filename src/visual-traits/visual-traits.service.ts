@@ -12,7 +12,7 @@ export class VisualTraitsService {
   ) {
     const pool = this.db.getPool();
 
-    const [result] = await pool.query(
+    const [result] = await pool!.query(
       `INSERT INTO visual_traits
        (candidate_id, trait_name, trait_value)
        VALUES (?, ?, ?)`,
@@ -28,7 +28,7 @@ export class VisualTraitsService {
   async findAll() {
     const pool = this.db.getPool();
 
-    const [rows] = await pool.query(`
+    const [rows] = await pool!.query(`
       SELECT
         vt.id,
         vt.candidate_id,
@@ -46,7 +46,7 @@ export class VisualTraitsService {
   async findByCandidate(candidateId: number) {
     const pool = this.db.getPool();
 
-    const [rows] = await pool.query(
+    const [rows] = await pool!.query(
       `
       SELECT
         vt.id,
@@ -68,7 +68,7 @@ export class VisualTraitsService {
   async findOne(id: number) {
     const pool = this.db.getPool();
 
-    const [rows] = await pool.query(
+    const [rows] = await pool!.query(
       `
       SELECT
         vt.id,
@@ -94,7 +94,7 @@ export class VisualTraitsService {
   ) {
     const pool = this.db.getPool();
 
-    await pool.query(
+    await pool!.query(
       `
       UPDATE visual_traits
       SET trait_name = ?, trait_value = ?
@@ -111,7 +111,7 @@ export class VisualTraitsService {
   async deleteTrait(id: number) {
     const pool = this.db.getPool();
 
-    await pool.query(
+    await pool!.query(
       `DELETE FROM visual_traits WHERE id = ?`,
       [id],
     );
